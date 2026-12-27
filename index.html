@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Founder Pulse · Multi-Branch Healthcare Survey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #071921;
+      --bg-mid: #0B252E;
+      --glass-bg: rgba(255, 255, 255, 0.08);
+      --glass-bg-hover: rgba(255, 255, 255, 0.13);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --primary: #10B981;
+      --primary-hover: #059669;
+      --accent: #38BDF8;
+      --text-main: #F8FAFC;
+      --text-muted: #CBD5E1;
+      --text-soft: #94A3B8;
+      --radius-lg: 24px;
+      --radius-md: 14px;
+      --shadow-glass: 0 24px 60px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: #071921;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.45;
+      will-change: transform;
+    }
+
+    .orb-1 { width: 440px; height: 440px; background: #0D9488; top: -120px; left: -100px; }
+    .orb-2 { width: 420px; height: 420px; background: #0284C7; bottom: -140px; right: -90px; }
+    .orb-3 { width: 280px; height: 280px; background: #059669; top: 42%; left: 55%; opacity: 0.25; }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px 40px;
+    }
+
+    .survey-shell {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding: 0 4px;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6EE7B7;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 10px var(--primary);
+    }
+
+    .step-counter {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 36px 34px 32px;
+      box-shadow: var(--shadow-glass);
+    }
+
+    .step-panel {
+      display: none;
+      animation: fadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .step-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(26px, 4vw, 34px);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(20px, 3vw, 24px);
+      font-weight: 700;
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .subtext {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .hint-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #BAE6FD;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .option-item {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      width: 100%;
+      text-align: left;
+      padding: 15px 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      font-size: 15px;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .option-item:hover {
+      background: var(--glass-bg-hover);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .option-item:active { transform: scale(0.992); }
+
+    .option-item.selected {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35);
+    }
+
+    .option-item.custom-option {
+      border-style: dashed;
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    .option-item.custom-option.selected {
+      border-style: solid;
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .opt-indicator {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+    }
+
+    .multi .opt-indicator { border-radius: 6px; }
+    .option-item.selected .opt-indicator { border-color: var(--primary); background: var(--primary); }
+    .option-item.custom-option.selected .opt-indicator { border-color: var(--accent); background: var(--accent); }
+
+    .opt-indicator::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #052E16;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.15s ease;
+    }
+
+    .multi .opt-indicator::after {
+      content: "✓";
+      width: auto;
+      height: auto;
+      background: none;
+      color: #052E16;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .option-item.selected .opt-indicator::after { opacity: 1; transform: scale(1); }
+
+    .custom-input-wrap {
+      display: none;
+      margin-top: 10px;
+      animation: fadeSlide 0.2s ease forwards;
+    }
+
+    .custom-input-wrap.visible { display: block; }
+
+    .text-input,
+    .textarea-input {
+      width: 100%;
+      background: rgba(7, 25, 33, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 15px;
+      padding: 14px 16px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .textarea-input { min-height: 125px; resize: vertical; line-height: 1.55; }
+
+    .text-input:focus,
+    .textarea-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .text-input::placeholder,
+    .textarea-input::placeholder { color: var(--text-soft); }
+
+    .scale-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .scale-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 16px 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .scale-btn:hover { background: var(--glass-bg-hover); border-color: rgba(255, 255, 255, 0.3); }
+    .scale-btn.selected { background: var(--primary); border-color: var(--primary); color: #042419; }
+    .scale-num { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 800; }
+    .scale-label { font-size: 11px; font-weight: 600; text-align: center; opacity: 0.85; }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 13px 24px;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.18s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #042419; }
+    .btn-primary:hover { background: #34D399; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.08); color: var(--text-main); border: 1px solid rgba(255, 255, 255, 0.16); }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.14); }
+    .btn-ghost { background: transparent; color: var(--text-soft); padding: 10px 14px; }
+    .btn-ghost:hover { color: var(--text-main); }
+
+    .error-msg { color: #FCA5A5; font-size: 13px; font-weight: 500; margin-top: 12px; display: none; }
+    .error-msg.visible { display: block; }
+
+    .trust-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+    .trust-chip {
+      font-size: 13px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 7px 12px;
+      border-radius: 999px;
+    }
+
+    .summary-box {
+      background: rgba(7, 25, 33, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin: 18px 0 22px;
+      max-height: 280px;
+      overflow-y: auto;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .summary-row { padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-q { font-size: 12px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em; }
+    .summary-a { color: var(--text-main); margin-top: 2px; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    @media (max-width: 600px) {
+      .glass-card { padding: 26px 20px 24px; border-radius: 20px; }
+      .scale-grid { gap: 6px; }
+      .scale-btn { padding: 12px 4px; }
+      .scale-label { font-size: 10px; }
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <main class="wrapper">
+    <div class="survey-shell">
+      <div class="top-bar">
+        <div class="brand-pill">
+          <span class="brand-dot"></span>
+          Founder Pulse · Healthcare
+        </div>
+        <div class="step-counter" id="stepCounter">2-Min Reality Check</div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <section class="glass-card">
+        <!-- STEP 0: WELCOME -->
+        <div class="step-panel active" data-step="0">
+          <div class="eyebrow">For Multi-Branch Doctors &amp; Hospital Founders</div>
+          <h1>Running multiple clinics shouldn't feel like firefighting every day.</h1>
+          <p class="subtext">
+            You built your hospitals to deliver great care and scale—not to chase receptionists, missed patient calls, or daily branch reports. Tap through 9 quick questions so we can understand what truly slows you down.
+          </p>
+          <div class="trust-row">
+            <span class="trust-chip">⏱ Under 2 minutes</span>
+            <span class="trust-chip">✍️ Express in your own words anytime</span>
+            <span class="trust-chip">🔒 100% private</span>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="goToStep(1)">
+            Start Quick Check &rarr;
+          </button>
+        </div>
+
+        <!-- STEP 1: SCALE -->
+        <div class="step-panel" data-step="1" data-type="single" data-key="branches">
+          <div class="eyebrow">01 · Your Footprint</div>
+          <h2>How many hospitals or clinics are currently resting on your shoulders?</h2>
+          <p class="subtext">Managing even two locations multiplies operational blind spots. Pick what fits best—or write your exact setup.</p>
+          <div class="options-list">
+            <button type="button" class="option-item" data-val="2–3 branches"><span class="opt-indicator"></span><span>2–3 hospitals / clinics</span></button>
+            <button type="button" class="option-item" data-val="4–6 branches"><span class="opt-indicator"></span><span>4–6 hospitals / clinics</span></button>
+            <button type="button" class="option-item" data-val="7+ branches"><span class="opt-indicator"></span><span>7+ hospitals / clinics</span></button>
+            <button type="button" class="option-item" data-val="1 flagship, expanding soon"><span class="opt-indicator"></span><span>1 flagship hospital, actively planning to expand</span></button>
+            <button type="button" class="option-item custom-option" data-val="__custom__"><span class="opt-indicator"></span><span>Something else — let me describe my setup</span></button>
+          </div>
+          <div class="custom-input-wrap">
+            <input type="text" class="text-input custom-text" placeholder="e.g., 2 hospitals + 3 diagnostic centers..." />
+          </div>
+          <div class="error-msg">Please select an option or share your setup to continue.</div>
+          <div class="nav-footer">
+            <button type="button" class="btn btn-ghost" onclick="goToStep(0)">&larr; Back</button>
+            <button type="button" class="btn btn-primary" onclick="nextStep(1)">Continue &rarr;</button>
+          </div>
+        </div>
+
+        <!-- STEP 2: SILENT TIME DRAIN -->
+        <div class="step-panel" data-step="2" data-type="multi" data-max="2" data-key="time_drain">
+          <div class="eyebrow">02 · The Silent Time Drain</div>
+          <h2>Think about your last 7 days. What quietly stole the most of your energy or peace of mind?</h2>
+          <span class="hint-badge">Pick up to 2 — or write your own</span>
+          <div class="options-list multi">
+            <button type="button" class="option-item" data-val="Missed calls, WhatsApp floods & booking chaos"><span class="opt-indicator"></span><span>Missed patient calls, WhatsApp floods, and appointment booking chaos</span></button>
+            <button type="button" class="option-item" data-val="Patient no-shows & manual follow-ups"><span class="opt-indicator"></span><span>Patient no-shows and manual follow-ups (lab reports, post-op check-ins)</span></button>
+            <button type="button" class="option-item" data-val="Chasing branch managers for daily numbers"><span class="opt-indicator"></span><span>Chasing branch managers for daily footfall, collections, and updates</span></button>
+            <button type="button" class="option-item" data-val="Front-desk inconsistency & staff turnover"><span class="opt-indicator"></span><span>Front-desk staff turnover, repeated training, or inconsistent patient handling</span></button>
+            <button type="button" class="option-item" data-val="Low Google reviews & slow patient inflow at branches"><span class="opt-indicator"></span><span>Getting steady new patients &amp; Google reviews across all branches</span></button>
+            <button type="button" class="option-item custom-option" data-val="__custom__"><span class="opt-indicator"></span><span>None of these capture it — let me write what drains me</span></button>
+          </div>
+          <div class="custom-input-wrap">
+            <input type="text" class="text-input custom-text" placeholder="Write what eats up most of your week..." />
+          </div>
+          <div class="error-msg">Please pick at least one option or write your own.</div>
+          <div class="nav-footer">
+            <button type="button" class="btn btn-ghost" onclick="goToStep(1)">&larr; Back</button>
+            <button type="button" class="btn btn-primary" onclick="nextStep(2)">Continue &rarr;</button>
+          </div>
+        </div>
+
+        <!-- STEP 3: HIDDEN REVENUE LEAK -->
+        <div class="step-panel" data-step="3" data-type="single" data-key="revenue_leak">
+          <div class="eyebrow">03 · The Hidden Leak</div>
+          <h2>Even when OPDs look busy, most multi-branch founders feel revenue slipping through the cracks. Where is your biggest leak?</h2>
+          <p class="subtext">Go with your gut instinct—no exact numbers needed.</p>
+          <div class="options-list">
+            <button type="button" class="option-item" data-val="Slow enquiry replies (patients go elsewhere)"><span class="opt-indicator"></span><span>Enquiries aren't answered fast enough — patients quietly book elsewhere</span></button>
+            <button type="button" class="option-item" data-val="Empty slots from cancellations & no-shows"><span class="opt-indicator"></span><span>Empty doctor slots from last-minute cancellations and no-shows</span></button>
+            <button type="button" class="option-item" data-val="Past patients not returning for follow-ups"><span class="opt-indicator"></span><span>Past patients forgetting follow-ups or preventive checkups</span></button>
+            <button type="button" class="option-item" data-val="High front-desk & admin payroll across branches"><span class="opt-indicator"></span><span>High reception / admin payroll just to keep basic operations running</span></button>
+            <button type="button" class="option-item" data-val="No clear cross-branch visibility"><span class="opt-indicator"></span><span>Honestly, I don't have a clear live view across branches to even know</span></button>
+            <button type="button" class="option-item custom-option" data-val="__custom__"><span class="opt-indicator"></span><span>It's a different leak — let me explain in my own words</span></button>
+          </div>
+          <div class="custom-input-wrap">
+            <input type="text" class="text-input custom-text" placeholder="Where do you feel money or time is leaking?" />
+          </div>
+          <div class="error-msg">Please select an option or share your thought.</div>
+          <div class="nav-footer">
+            <button type="button" class="btn btn-ghost" onclick="goToStep(2)">&larr; Back</button>
+            <button type="button" class="btn btn-primary" onclick="nextStep(3)">Continue &rarr;</button>
+          </div>
+        </div>
+
+        <!-- STEP 4: MAGIC WAND TECH AUTOMATION -->
+        <div class="step-panel" data-step="4" data-type="text" data-key="tech_automation_wish">
+          <div class="eyebrow">04 · Your Stress-Free Wishlist</div>
+          <h2>If a dedicated technical team could automate or solve ONE problem for you tomorrow—making your work genuinely easy and stress-free—what would it be?</h2>
+          <p class="subtext">No options here on purpose. Say it exactly the way you'd tell a trusted partner—even one raw sentence is gold.</p>
+          <textarea
+            class="textarea-input"
+            id="automationWish"
+            placeholder="e.g., Automatically pick up every patient call after 8 PM and book slots, or send me one clean daily summary of all my branches without me asking anyone..."
+          ></textarea>
+          <div class="error-msg">Share even a quick 4–5 word answer so we know what matters most to you.</div>
+          <div class="nav-footer">
+            <button type="button" class="btn btn-ghost" onclick="goToStep(3)">&larr; Back</button>
+            <button type="button" class="btn btn-primary" onclick="nextStep(4)">Continue &rarr;</button>
+          </div>
+        </div>
+
+        <!-- STEP 5: BIGGEST LEVERAGE TOOL -->
+        <div class="step-panel" data-step="5" data-type="single" data-key="desired_tool">
+          <div class="eyebrow">05 · Maximum Leverage</div>
+          <h2>If one of these ran reliably across all your branches next month, which one would take the biggest load off your mind?</h2>
+          <div class="options-list">
+            <button type="button" class="option-item" data-val="24/7 AI Voice & WhatsApp Front Desk"><span class="opt-indicator"></span><span>A 24/7 AI Voice &amp; WhatsApp Front Desk that answers fees/timings and books slots</span></button>
+            <button type="button" class="option-item" data-val="Automated Patient Reminders & Follow-Up Engine"><span class="opt-indicator"></span><span>Automated WhatsApp appointment reminders, follow-ups, and no-show recovery</span></button>
+            <button type="button" class="option-item" data-val="Founder's 9 PM Daily Branch Pulse"><span class="opt-indicator"></span><span>A 9 PM Founder's Daily Pulse — 1 clean WhatsApp summary of every branch's numbers</span></button>
+            <button type="button" class="option-item" data-val="Automated Lab Report, Billing & Google Review Flow"><span class="opt-indicator"></span><span>Automated lab report delivery, billing updates, and Google review booster</span></button>
+            <button type="button" class="option-item custom-option" data-val="__custom__"><span class="opt-indicator"></span><span>None of these — I have a different tool in mind</span></button>
+          </div>
+          <div class="custom-input-wrap">
+            <input type="text" class="text-input custom-text" placeholder="Describe the tool you'd actually love to have..." />
+          </div>
+          <div class="error-msg">Please pick one option or write your own idea.</div>
+          <div class="nav-footer">
+            <button type="button" class="btn btn-ghost" onclick="goToStep(4)">&larr; Back</button>
+            <button type="button" class="btn btn-primary" onclick="nextStep(5)">Continue &rarr;</button>
+          </div>
+        </div>
+
+        <!-- STEP 6: CURRENT COPING -->
+        <div class="step-panel" data-step="6" data-type="single" data-key="current_setup">
+          <div class="eyebrow">06 · Today's Reality</div>
+          <h2>How are your hospitals patching this problem right now?</h2>
+          <p class="subtext">Understanding what you've already tried ensures we never pitch you something clunky you already hate.</p>
+          <div class="options-list">
+            <button type="button" class="option-item" data-val="Extra receptionists / telecallers per branch"><span class="opt-indicator"></span><span>Hiring extra receptionists or telecallers at each branch</span></button>
+            <button type="button" class="option-item" data-val="Central call center or external agency"><span class="opt-indicator"></span><span>A central call center or outside agency</span></button>
+            <button type="button" class="option-item" data-val="Existing HMS software (clunky or underused)"><span class="opt-indicator"></span><span>Hospital software (HMS), though staff find it clunky or underuse it</span></button>
+            <button type="button" class="option-item" data-val="Manual WhatsApp, Excel & personal firefighting"><span class="opt-indicator"></span><span>Mostly manual — WhatsApp groups, Excel sheets, and personal firefighting</span></button>
+            <button type="button" class="option-item custom-option" data-val="__custom__"><span class="opt-indicator"></span><span>A different setup — let me explain briefly</span></button>
+          </div>
+          <div class="custom-input-wrap">
+            <input type="text" class="text-input custom-text" placeholder="How are you currently managing it?" />
+          </div>
+          <div class="error-msg">Please pick one option or describe your current setup.</div>
+          <div class="nav-footer">
+            <button type="button" class="btn btn-ghost" onclick="goToStep(5)">&larr; Back</button>
+            <button type="button" class="btn btn-primary" onclick="nextStep(6)">Continue &rarr;</button>
+          </div>
+        </div>
+
+        <!-- STEP 7: URGENCY SCALE -->
+        <div class="step-panel" data-step="7" data-type="scale" data-key="urgency">
+          <div class="eyebrow">07 · Priority Check</div>
+          <h2>Be honest with yourself — how costly or frustrating is it to leave this unsolved for another 90 days?</h2>
+          <p class="subtext">1 means "nice to have someday", 5 means "burning problem, I want this off my plate now."</p>
+          <div class="scale-grid">
+            <button type="button" class="scale-btn" data-val="1 - Can wait"><span class="scale-num">1</span><span class="scale-label">Can wait</span></button>
+            <button type="button" class="scale-btn" data-val="2 - Mildly annoying"><span class="scale-num">2</span><span class="scale-label">Annoying</span></button>
+            <button type="button" class="scale-btn" data-val="3 - Important"><span class="scale-num">3</span><span class="scale-label">Important</span></button>
+            <button type="button" class="scale-btn" data-val="4 - Hurting growth"><span class="scale-num">4</span><span class="scale-label">Hurting</span></button>
+            <button type="button" class="scale-btn" data-val="5 - Burning priority"><span class="scale-num">5</span><span class="scale-label">Urgent now</span></button>
+          </div>
+          <input type="text" class="text-input" id="urgencyNote" placeholder="Optional: Anything specific making this urgent (or low priority) right now?" />
+          <div class="error-msg">Please tap a number from 1 to 5.</div>
+          <div class="nav-footer">
+            <button type="button" class="btn btn-ghost" onclick="goToStep(6)">&larr; Back</button>
+            <button type="button" class="btn btn-primary" onclick="nextStep(7)">Continue &rarr;</button>
+          </div>
+        </div>
+
+        <!-- STEP 8: INVESTMENT COMFORT -->
+        <div class="step-panel" data-step="8" data-type="single" data-key="budget">
+          <div class="eyebrow">08 · Smart Investment</div>
+          <h2>If a reliable system ran quietly across your branches — saving staff headaches and capturing missed patients — what investment feels like an easy yes?</h2>
+          <div class="options-list">
+            <button type="button" class="option-item" data-val="Under ₹10,000 / month"><span class="opt-indicator"></span><span>Under ₹10,000 / month</span></button>
+            <button type="button" class="option-item" data-val="₹10,000 – ₹25,000 / month"><span class="opt-indicator"></span><span>₹10,000 – ₹25,000 / month</span></button>
+            <button type="button" class="option-item" data-val="₹25,000 – ₹50,000 / month"><span class="opt-indicator"></span><span>₹25,000 – ₹50,000 / month</span></button>
+            <button type="button" class="option-item" data-val="₹50,000+ / month (with clear ROI)"><span class="opt-indicator"></span><span>₹50,000+ / month (if ROI is crystal clear)</span></button>
+            <button type="button" class="option-item" data-val="Prefer one-time setup fee"><span class="opt-indicator"></span><span>I prefer a one-time setup fee instead of monthly</span></button>
+            <button type="button" class="option-item custom-option" data-val="__custom__"><span class="opt-indicator"></span><span>My own pricing preference — let me write it</span></button>
+          </div>
+          <div class="custom-input-wrap">
+            <input type="text" class="text-input custom-text" placeholder="e.g., Per-branch pricing, revenue share, or custom budget..." />
+          </div>
+          <div class="error-msg">Please pick a comfort range or write your own preference.</div>
+          <div class="nav-footer">
+            <button type="button" class="btn btn-ghost" onclick="goToStep(7)">&larr; Back</button>
+            <button type="button" class="btn btn-primary" onclick="nextStep(8)">Continue &rarr;</button>
+          </div>
+        </div>
+
+        <!-- STEP 9: NEXT STEP & CONTACT -->
+        <div class="step-panel" data-step="9" data-type="single" data-key="next_step">
+          <div class="eyebrow">09 · Final Step</div>
+          <h2>If I build a working prototype tailored to the exact bottleneck you shared, how would you like to see it?</h2>
+          <div class="options-list">
+            <button type="button" class="option-item" data-val="Send a 2-minute video demo on WhatsApp"><span class="opt-indicator"></span><span>Send me a 2-minute video demo on WhatsApp first (no calls yet)</span></button>
+            <button type="button" class="option-item" data-val="Book a 10-minute live walkthrough"><span class="opt-indicator"></span><span>Let's do a quick 10-minute live walkthrough</span></button>
+            <button type="button" class="option-item" data-val="Just sharing feedback for now"><span class="opt-indicator"></span><span>Just sharing feedback for now — no pitch please</span></button>
+            <button type="button" class="option-item custom-option" data-val="__custom__"><span class="opt-indicator"></span><span>Other preference — write here</span></button>
+          </div>
+          <div class="custom-input-wrap">
+            <input type="text" class="text-input custom-text" placeholder="e.g., Connect with my operations manager instead..." />
+          </div>
+
+          <div class="contact-grid">
+            <div>
+              <label class="field-label" for="founderName">Your Name (Optional)</label>
+              <input type="text" class="text-input" id="founderName" placeholder="Dr. Sharma" />
+            </div>
+            <div>
+              <label class="field-label" for="founderContact">WhatsApp / Email (For Demo)</label>
+              <input type="text" class="text-input" id="founderContact" placeholder="+91 98XXX XXXXX" />
+            </div>
+          </div>
+
+          <div class="error-msg">Please select your preferred next step.</div>
+          <div class="nav-footer">
+            <button type="button" class="btn btn-ghost" onclick="goToStep(8)">&larr; Back</button>
+            <button type="button" class="btn btn-primary" id="submitBtn" onclick="submitSurvey()">Finish &amp; Submit ✓</button>
+          </div>
+        </div>
+
+        <!-- STEP 10: THANK YOU / SUMMARY -->
+        <div class="step-panel" data-step="10">
+          <div class="eyebrow">Thank You, Doctor</div>
+          <h1>Your insights are locked in.</h1>
+          <p class="subtext" id="submitStatus">
+            We appreciate you taking 2 minutes out of a packed schedule. Here is a quick snapshot of what you shared:
+          </p>
+          <div class="summary-box" id="summaryBox"></div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" onclick="copySummary()">Copy Summary</button>
+            <button type="button" class="btn btn-secondary" onclick="downloadJSON()">Download JSON</button>
+            <button type="button" class="btn btn-ghost" onclick="location.reload()">Start Over</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW (ends in /exec)
+    // =========================================================================
+    const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzr6YEz6NE9Yfg__Wq_tbz6XI60JMdZhzV8M20Vuvzm8T6mneLc4RebgXr__PFQM4ci/exec";
+
+    const TOTAL_QUESTIONS = 9;
+
+    // Unique session ID so partial progress & final submit update the SAME row in Google Sheets
+    const sessionId = "DR-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+
+    const responses = {
+      session_id: sessionId,
+      status: "In Progress",
+      last_step: 0,
+      submitted_at: new Date().toISOString()
+    };
+
+    // Syncs data to Google Sheets silently after every step (so even partial answers are saved!)
+    function syncToGoogleSheet(isFinal = false) {
+      if (!GOOGLE_SHEET_URL || GOOGLE_SHEET_URL.includes("PASTE_YOUR_GOOGLE")) return Promise.resolve(false);
+
+      responses.status = isFinal ? "Completed" : "In Progress";
+      responses.submitted_at = new Date().toISOString();
+
+      return fetch(GOOGLE_SHEET_URL, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: true,
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(responses)
+      })
+      .then(() => true)
+      .catch(() => false);
+    }
+
+    document.querySelectorAll('.step-panel').forEach(panel => {
+      const type = panel.dataset.type;
+      if (type === 'single' || type === 'multi') {
+        const buttons = panel.querySelectorAll('.option-item');
+        const customWrap = panel.querySelector('.custom-input-wrap');
+        const customInput = panel.querySelector('.custom-text');
+        const maxSelect = parseInt(panel.dataset.max || '99', 10);
+
+        buttons.forEach(btn => {
+          btn.addEventListener('click', () => {
+            hideError(panel);
+            if (type === 'single') {
+              buttons.forEach(b => b.classList.remove('selected'));
+              btn.classList.add('selected');
+            } else {
+              if (btn.classList.contains('selected')) {
+                btn.classList.remove('selected');
+              } else {
+                const selectedCount = panel.querySelectorAll('.option-item.selected').length;
+                if (selectedCount >= maxSelect) {
+                  panel.querySelector('.option-item.selected').classList.remove('selected');
+                }
+                btn.classList.add('selected');
+              }
+            }
+
+            const customBtn = panel.querySelector('.custom-option');
+            if (customBtn && customWrap) {
+              const isCustomSelected = customBtn.classList.contains('selected');
+              customWrap.classList.toggle('visible', isCustomSelected);
+              if (isCustomSelected && customInput) {
+                setTimeout(() => customInput.focus(), 60);
+              }
+            }
+          });
+        });
+      }
+
+      if (type === 'scale') {
+        const scaleBtns = panel.querySelectorAll('.scale-btn');
+        scaleBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            hideError(panel);
+            scaleBtns.forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+          });
+        });
+      }
+    });
+
+    function showError(panel, customMsg) {
+      const err = panel.querySelector('.error-msg');
+      if (err) {
+        if (customMsg) err.textContent = customMsg;
+        err.classList.add('visible');
+      }
+    }
+
+    function hideError(panel) {
+      const err = panel.querySelector('.error-msg');
+      if (err) err.classList.remove('visible');
+    }
+
+    function goToStep(stepNum) {
+      document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+      const target = document.querySelector(`.step-panel[data-step="${stepNum}"]`);
+      if (target) target.classList.add('active');
+
+      const progressFill = document.getElementById('progressFill');
+      const stepCounter = document.getElementById('stepCounter');
+
+      if (stepNum === 0) {
+        progressFill.style.width = '0%';
+        stepCounter.textContent = '2-Min Reality Check';
+      } else if (stepNum <= TOTAL_QUESTIONS) {
+        const pct = Math.round((stepNum / TOTAL_QUESTIONS) * 100);
+        progressFill.style.width = pct + '%';
+        stepCounter.textContent = `Question ${stepNum} of ${TOTAL_QUESTIONS}`;
+      } else {
+        progressFill.style.width = '100%';
+        stepCounter.textContent = 'Completed ✓';
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function captureStep(stepNum) {
+      const panel = document.querySelector(`.step-panel[data-step="${stepNum}"]`);
+      const type = panel.dataset.type;
+      const key = panel.dataset.key;
+
+      if (type === 'single' || type === 'multi') {
+        const selected = Array.from(panel.querySelectorAll('.option-item.selected'));
+        if (selected.length === 0) {
+          showError(panel);
+          return false;
+        }
+
+        const values = [];
+        for (const btn of selected) {
+          if (btn.dataset.val === '__custom__') {
+            const customVal = (panel.querySelector('.custom-text')?.value || '').trim();
+            if (!customVal) {
+              showError(panel, 'Please type your answer in the text box above.');
+              panel.querySelector('.custom-text')?.focus();
+              return false;
+            }
+            values.push('Custom: ' + customVal);
+          } else {
+            values.push(btn.dataset.val);
+          }
+        }
+        responses[key] = type === 'single' ? values[0] : values;
+        responses.last_step = stepNum;
+        return true;
+      }
+
+      if (type === 'text') {
+        const val = (document.getElementById('automationWish').value || '').trim();
+        if (val.length < 3) {
+          showError(panel);
+          document.getElementById('automationWish').focus();
+          return false;
+        }
+        responses[key] = val;
+        responses.last_step = stepNum;
+        return true;
+      }
+
+      if (type === 'scale') {
+        const sel = panel.querySelector('.scale-btn.selected');
+        if (!sel) {
+          showError(panel);
+          return false;
+        }
+        const note = (document.getElementById('urgencyNote').value || '').trim();
+        responses[key] = note ? `${sel.dataset.val} (${note})` : sel.dataset.val;
+        responses.last_step = stepNum;
+        return true;
+      }
+
+      return true;
+    }
+
+    function nextStep(current) {
+      if (captureStep(current)) {
+        // Save progress in the background so you capture data even if they drop off early
+        syncToGoogleSheet(false);
+        goToStep(current + 1);
+      }
+    }
+
+    async function submitSurvey() {
+      if (!captureStep(9)) return;
+
+      responses.founder_name = (document.getElementById('founderName').value || '').trim() || 'Not provided';
+      responses.founder_contact = (document.getElementById('founderContact').value || '').trim() || 'Not provided';
+
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving...';
+
+      const synced = await syncToGoogleSheet(true);
+      if (synced) {
+        document.getElementById('submitStatus').textContent =
+          'Your response has been saved! Thank you for taking 2 minutes out of your schedule. Here is your summary:';
+      }
+
+      renderSummary();
+      goToStep(10);
+    }
+
+    function renderSummary() {
+      const box = document.getElementById('summaryBox');
+      const labels = {
+        branches: 'Branches Managed',
+        time_drain: 'Biggest Time & Energy Drain',
+        revenue_leak: 'Biggest Revenue Leak',
+        tech_automation_wish: 'Problem to Automate (Stress-Free Wishlist)',
+        desired_tool: 'Highest-Leverage System',
+        current_setup: 'Current Way of Handling It',
+        urgency: 'Urgency (Next 90 Days)',
+        budget: 'Comfortable Investment Range',
+        next_step: 'Preferred Next Step',
+        founder_name: 'Name',
+        founder_contact: 'WhatsApp / Email'
+      };
+
+      box.innerHTML = Object.entries(labels)
+        .map(([k, label]) => {
+          const val = Array.isArray(responses[k]) ? responses[k].join(' • ') : (responses[k] || '—');
+          return `<div class="summary-row"><div class="summary-q">${label}</div><div class="summary-a">${escapeHtml(val)}</div></div>`;
+        })
+        .join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function copySummary() {
+      const text = Object.entries(responses)
+        .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`)
+        .join('\n');
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Survey summary copied to clipboard!');
+      });
+    }
+
+    function downloadJSON() {
+      const blob = new Blob([JSON.stringify(responses, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'doctor-survey-response.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
